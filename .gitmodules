@@ -1,0 +1,3 @@
+[submodule "contrib/libstatemachines"]
+	path = contrib/libstatemachines
+	url = https://github.com/state-machines/libstatemachines.git

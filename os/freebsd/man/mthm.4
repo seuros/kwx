@@ -1,0 +1,164 @@
+.\"
+.\" Copyright (c) 2026 Abdelkader Boudih <seuros@FreeBSD.org>
+.\"
+.\" SPDX-License-Identifier: BSD-2-Clause
+.\"
+.Dd December 24, 2026
+.Dt MTHM 4
+.Os
+.Sh NAME
+.Nm mthm ,
+.Nm mthm_bt
+.Nd MediaTek MT7925 wireless network and Bluetooth driver
+.Sh SYNOPSIS
+To load Wi-Fi and Bluetooth at boot, place the following lines in
+.Xr loader.conf 5 :
+.Bd -literal -offset indent
+mthm_load="YES"
+mthm_bt_load="YES"
+.Ed
+Omit the line for a function you do not use.
+.Sh DESCRIPTION
+The
+.Nm
+driver supports the Wi-Fi function of the MediaTek MT7925 PCIe
+controller.
+It provides station mode on the 2.4 GHz and 5 GHz bands with 20 MHz
+channels, 802.11a, 802.11b, 802.11g and 802.11n rates, and WME.
+Scanning is done by the controller firmware.
+WPA and WPA2 use software CCMP by
+.Xr wlan 4 ,
+or CCMP in the controller with
+.Va hw.mthm.hwcrypto .
+.Pp
+The
+.Nm mthm_bt
+driver downloads the firmware of the Bluetooth function, a USB device on
+the same controller, and then hands the device to
+.Xr ng_ubt 4 .
+It must be loaded before
+.Xr ng_ubt 4
+attaches to the device; see
+.Sx CAVEATS .
+.Pp
+Both drivers report to the coexistence machine of the chip in
+.Nm kwx_chip ,
+which is loaded automatically.
+The controller firmware arbitrates the shared antenna between Wi-Fi and
+Bluetooth.
+.Pp
+The controller is powered down and fully reinitialized across system
+suspend and resume.
+.Pp
+For more information on configuring this device, see
+.Xr ifconfig 8 .
+.Sh HARDWARE
+The
+.Nm
+driver supports the following wireless controllers:
+.Pp
+.Bl -bullet -compact
+.It
+MediaTek MT7925 (PCI IDs 14c3:7925 and 14c3:0717)
+.El
+.Pp
+The
+.Nm mthm_bt
+driver supports the Bluetooth function of the MT7925
+(USB IDs 0e8d:7925 and 0e8d:8c37).
+.Sh FIRMWARE
+The firmware is in the
+.Nm mtfm7925fw
+module: the Wi-Fi patch and RAM images and the Bluetooth RAM image,
+distributed under the MediaTek firmware license.
+Either driver loads this module as a dependency.
+.Sh LOADER TUNABLES
+.Bl -tag -width "hw.mthm.passive_5g"
+.It Va hw.mthm.hwcrypto
+Do CCMP in the controller instead of in
+.Xr wlan 4 .
+802.11n is offered only with this set.
+The default is 0.
+.It Va hw.mthm.passive_5g
+Scan 5 GHz channels passively, without probe requests.
+The default is 1.
+.It Va hw.mthm.debug
+Debug message mask, see
+.Va dev.mthm.%d.debug .
+.It Va hw.mthm_bt.disable
+Do not attach to the Bluetooth function.
+The default is 0.
+.It Va hw.mthm_bt.debug
+Bluetooth firmware download debug messages.
+.El
+.Sh SYSCTL VARIABLES
+The following
+.Xr sysctl 8
+variables are available:
+.Bl -tag -width "dev.mthm.%d.coex_state"
+.It Va dev.mthm.%d.state
+Controller state.
+.It Va dev.mthm.%d.chip
+Chip ID and revision.
+.It Va dev.mthm.%d.fw_version
+Firmware versions and build dates.
+.It Va dev.mthm.%d.address
+MAC address read from the controller.
+.It Va dev.mthm.%d.caps
+PHY capabilities reported by the firmware.
+.It Va dev.mthm.%d.coex_state
+The coexistence machine of the chip: who is on the air
+.Pq Li off , wifi , bt No or Li shared ,
+the wireless link and the Bluetooth function as reported by the drivers,
+and the event counters.
+.It Va dev.mthm.%d.restart
+Write 1 to reinitialize the controller, also after a fatal error.
+.It Va dev.mthm.%d.scan_last
+How the last scan ended.
+.It Va dev.mthm.%d.stats
+Interrupt, receive, transmit, scan and join counters.
+.It Va dev.mthm.%d.diag
+Interrupt, DMA ring and firmware state, for bug reports.
+.It Va dev.mthm.%d.debug
+Debug message mask.
+Writable.
+.It Va hw.mthm_bt.last
+Result of the last Bluetooth firmware download.
+.It Va hw.mthm_bt.failures
+Failed downloads; the driver stops attaching after repeated failures.
+Write 0 to try again.
+.El
+.Sh EXAMPLES
+Create a station interface and join a WPA2 network:
+.Bd -literal -offset indent
+sysrc wlans_mthm0="wlan0"
+sysrc ifconfig_wlan0="WPA SYNCDHCP"
+service netif start wlan0
+.Ed
+.Sh SEE ALSO
+.Xr ng_ubt 4 ,
+.Xr pci 4 ,
+.Xr wlan 4 ,
+.Xr loader.conf 5 ,
+.Xr ifconfig 8 ,
+.Xr wpa_supplicant 8 ,
+.Xr firmware 9
+.Sh AUTHORS
+.An Abdelkader Boudih Aq Mt seuros@FreeBSD.org
+.Sh CAVEATS
+40 MHz and wider channels, 802.11ac, 802.11ax, aggregation, the 6 GHz
+band, power save and monitor mode are not supported.
+.Pp
+.Xr ng_ubt 4
+attaches to the Bluetooth function at 0e8d:8c37 as a generic Bluetooth
+device, without the firmware it needs.
+.Nm mthm_bt
+takes precedence when it is loaded first, so load it from
+.Xr loader.conf 5 .
+If
+.Xr ng_ubt 4
+already holds the device, detach it and reset the device:
+.Bd -literal -offset indent
+devctl detach ubt0
+usbconfig -d ugenX.Y reset
+.Ed

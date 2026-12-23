@@ -1,0 +1,198 @@
+.\"
+.\" Copyright (c) 2026 Abdelkader Boudih <seuros@FreeBSD.org>
+.\"
+.\" SPDX-License-Identifier: BSD-2-Clause
+.\"
+.Dd December 24, 2026
+.Dt BCHT 4
+.Os
+.Sh NAME
+.Nm bcht
+.Nd Broadcom BCM4331 IEEE 802.11n wireless network driver
+.Sh SYNOPSIS
+As root, install the firmware once from your own macOS kernel extension,
+then load the driver:
+.Bd -literal -offset indent
+bcm4331fw /path/to/AirPortBrcm4331.kext/Contents/MacOS/AirPortBrcm4331
+kldload bcht
+.Ed
+.Pp
+To load the driver at boot, add this line to
+.Xr loader.conf 5 :
+.Bd -literal -offset indent
+bcht_load="YES"
+.Ed
+.Sh DESCRIPTION
+The
+.Nm
+driver supports the Broadcom BCM4331 wireless controller, which attaches
+through
+.Xr bhnd 4 .
+It provides station mode on the 2.4 GHz and 5 GHz bands with 20 MHz
+channels, 802.11a, 802.11b, 802.11g and 802.11n single-stream rates, and
+WME.
+On 5 GHz, channels 36 to 48 and 149 to 161 are supported, at 20 MHz.
+WPA and WPA2 use software encryption by
+.Xr wlan 4 .
+.Pp
+Besides station mode the driver supports IBSS, 802.11s mesh and
+.Cm hostap
+(access point) vaps, on 2.4 GHz only, with a single vap per device.
+An access point serves stations with WPA2-PSK, each with its own software
+key, and keeps its own transmit rate selection for each.
+The beacon DTIM period is fixed at 1, whatever
+.Xr hostapd 8
+configures, and group-addressed frames are sent at once instead of after
+the DTIM beacon.
+Stations in power save mode are told of buffered unicast frames by the TIM
+and are sent them on a PS-Poll or when they wake, but they do not receive
+group-addressed frames sent while they sleep.
+Hidden SSIDs are supported.
+Channel switch announcements are not, and the highest association ID is
+limited so that the beacon with its TIM fits the 506 bytes of the template.
+.Pp
+The controller runs microcode that is not distributed with
+.Fx .
+The
+.Nm bcm4331fw
+extractor installs all four images in
+.Pa /boot/firmware ,
+where
+.Xr firmware 9
+looks them up by name when the first
+.Cm wlan
+interface is created.
+The driver can therefore attach before root is mounted without firmware
+preload entries.
+When upgrading from a three-image installation, rerun the updated extractor
+before loading the new driver.
+.Pp
+The transmit rate for unicast data is chosen automatically from the
+802.11g and 802.11n MCS 0\(en7 rates by expected throughput.
+Each peer has its own rate selection, including each established peer of a
+mesh.
+A mesh peer that is not established is sent data at its lowest OFDM rate.
+In a mesh the node's published transmit rate is the legacy OFDM rate nearest
+below the 802.11n rate in use.
+.Pp
+On Apple boards that share an antenna between WiFi and the Bluetooth
+controller, and that wire the two together with SECI,
+.Nm
+hands the shared antenna to the SECI arbiter so that Bluetooth keeps
+airtime on the 2.4 GHz band.
+On other boards the shared antenna is held on WiFi.
+.Pp
+During suspend the driver stays attached and keeps the firmware in memory.
+If the controller was running before suspend, the driver restarts it on
+resume using that copy, without rereading the files.
+.Pp
+For more information on configuring this device, see
+.Xr ifconfig 8 .
+.Sh HARDWARE
+The
+.Nm
+driver supports the following wireless controllers:
+.Pp
+.Bl -bullet -compact
+.It
+Broadcom BCM4331 (D11 core revision 29, HT-PHY, radio 2059), as found in
+Mac mini (Mid 2011, Late 2012) and MacBook Pro (Mid 2012) models
+.El
+.Sh LOADER TUNABLES
+.Bl -tag -width "hw.bcht.coex_psprot"
+.It Va hw.bcht.coex
+Bluetooth coexistence through SECI on boards that support it.
+Set to 0 to hold the shared antenna on WiFi instead.
+The default is 1.
+.It Va hw.bcht.antsw_auto
+With
+.Va hw.bcht.coex
+set to 0, leave the shared antenna switch to the board instead of
+holding it on WiFi.
+The default is 0.
+.It Va hw.bcht.coex_psprot
+Announce power save to the access point while the shared antenna is
+with Bluetooth, so Bluetooth does not starve WiFi of acknowledged
+airtime.
+Set to 0 to announce it only on weak links.
+The default is 1.
+.El
+.Sh SYSCTL VARIABLES
+The following
+.Xr sysctl 8
+variables are available:
+.Bl -tag -width "dev.bcht.%d.stats"
+.It Va dev.bcht.%d.state
+Controller state: off, down, up, suspended or gone.
+.It Va dev.bcht.%d.coex
+Bluetooth coexistence mode and SECI state.
+.It Va dev.bcht.%d.coex_state
+The coexistence machine of the chip: who is on the air
+.Pq Li off , wifi , bt No or Li shared ,
+what the driver reported about the wireless link and the Bluetooth
+controller, the event counters, and the state of the SECI backend.
+.It Va dev.bcht.%d.rc
+Transmit rate table of every node that has rate control state, which it gets
+at the first data frame to an associated or established node: its address,
+then each rate with its estimated success per 1024 attempts.
+The asterisk marks the rate control's current choice, which need not be the
+rate of a probe or fixed-rate frame.
+Rates are in 500 kb/s units, or 128 plus the MCS index.
+.It Va dev.bcht.%d.data_rate
+Fixed unicast data rate in the same units, or 0 for automatic rate
+selection.
+Writable.
+.It Va dev.bcht.%d.txpwr_max
+On 5 GHz, the per-rate transmit power limits that the board's SROM gives
+for the current subband, in 0.25 dBm units: the subband maximum, then
+OFDM 6 to 54 Mb/s and MCS 0 to 7.
+.It Va dev.bcht.%d.board
+Board vendor, type, revision, board flags and chip package.
+.It Va dev.bcht.%d.ucode_rev , phy_rev , radio_rev
+Microcode, HT-PHY and radio revisions.
+.It Va dev.bcht.%d.stats
+Receive and transmit counters.
+.El
+.Sh FILES
+.Bl -tag -width "/boot/firmware/bcm4331_bsinitvals29" -compact
+.It Pa /boot/firmware/bcm4331_ucode29
+D11 microcode
+.It Pa /boot/firmware/bcm4331_initvals29
+microcode initialization values
+.It Pa /boot/firmware/bcm4331_bsinitvals29
+per-band initialization values
+.It Pa /boot/firmware/bcm4331_htphy
+HT-PHY, radio, channel, and transmit gain tables
+.El
+.Sh EXAMPLES
+Create a station interface and join a WPA2 network:
+.Bd -literal -offset indent
+sysrc wlans_bcht0="wlan0"
+sysrc ifconfig_wlan0="WPA SYNCDHCP"
+service netif start wlan0
+.Ed
+Create an access point:
+.Bd -literal -offset indent
+ifconfig wlan0 create wlandev bcht0 wlanmode hostap
+ifconfig wlan0 ssid example channel 6 up
+.Ed
+.Sh SEE ALSO
+.Xr bhnd 4 ,
+.Xr wlan 4 ,
+.Xr loader.conf 5 ,
+.Xr rc.conf 5 ,
+.Xr hostapd 8 ,
+.Xr ifconfig 8 ,
+.Xr kldload 8 ,
+.Xr sysrc 8 ,
+.Xr wpa_supplicant 8 ,
+.Xr firmware 9
+.Sh AUTHORS
+.An Abdelkader Boudih Aq Mt seuros@FreeBSD.org
+.Sh CAVEATS
+40 MHz channels, A-MPDU and hardware encryption are not supported.
+DFS channels 52 to 140 and channel 165 are not supported yet.
+Legacy OFDM rates above 24 Mb/s are not used for transmission and are not
+offered on 2.4 GHz, because they are not received reliably without receive IQ
+calibration.
+On 5 GHz they are offered, so that a network requiring them can be joined.
