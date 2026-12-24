@@ -5,10 +5,11 @@
  */
 
 #include <sys/param.h>
-#include <sys/errno.h>
 #ifdef _KERNEL
+#include <sys/errno.h>
 #include <sys/systm.h>
 #else
+#include <errno.h>
 #include <string.h>
 #endif
 

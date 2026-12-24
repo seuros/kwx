@@ -78,6 +78,17 @@ tests/mthm/test_txd
 tests/mthm/test_bt firmware/mediatek/mt7925/BT_RAM_CODE_MT7925_1_1_hdr.bin
 ```
 
+To run the Broadcom table parser and the MediaTek RX, TX, and Bluetooth
+tests with [Fil-C](https://fil-c.org/), put its Linux `filcc` on your
+`PATH` (or set `FILCC` to its absolute path) and run:
+
+```sh
+sh tests/filc/run.sh
+```
+
+These are userspace tests; they need no radio, kernel build, or loader
+configuration. The normal FreeBSD build does not depend on Fil-C.
+
 ## License
 
 BSD-2-Clause, except where a file states otherwise.  See `LICENSE`.
