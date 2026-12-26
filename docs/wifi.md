@@ -286,8 +286,9 @@ The usual driver model just never had a place to put it.
 ## Where to Go Next
 
 - The manual page of each driver in this repository: `bcht(4)`, `mthm(4)`.
-- `kwx/coex.h` for the coexistence events and states.
-- `drivers/bcht/README.md` and `drivers/mthm/README.md` to install them.
+- `include/kwx/coex.h` for the coexistence events and states.
+- The [Broadcom](../vendors/broadcom/README.md) and
+  [MediaTek](../vendors/mediatek/README.md) installation guides.
 
 The air is still a bus with no arbiter.  The least we can do is stop
 running two arbiters on the same chip.

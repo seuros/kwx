@@ -13,9 +13,9 @@
 #include <string.h>
 
 #define	_MTHM_H_
-#include "drivers/mthm/wifi/mthm_reg.h"
-#include "drivers/mthm/wifi/mthm_tx.h"
-#include "drivers/mthm/wifi/mthm_txd.c"
+#include "vendors/mediatek/mt792x/mthm_reg.h"
+#include "vendors/mediatek/mt792x/mthm_tx.h"
+#include "vendors/mediatek/mt792x/txd.c"
 
 #define	GUARD	64
 #define	NFREE	64

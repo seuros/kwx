@@ -13,9 +13,9 @@
 #include <string.h>
 
 #define	_MTHM_H_
-#include "drivers/mthm/wifi/mthm_reg.h"
-#include "drivers/mthm/wifi/mthm_rx.h"
-#include "drivers/mthm/wifi/mthm_rxd.c"
+#include "vendors/mediatek/mt792x/mthm_reg.h"
+#include "vendors/mediatek/mt792x/mthm_rx.h"
+#include "vendors/mediatek/mt792x/rxd.c"
 
 #define	BUFSZ	2048
 #define	GUARD	64

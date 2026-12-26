@@ -42,11 +42,18 @@ reference access point, and against commercial access points.
 
 | Driver | Hardware | Bus | Install |
 |---|---|---|---|
-| bcht | Broadcom BCM4331 (D11 rev 29, HT-PHY, radio 2059) | bhnd(4) | [drivers/bcht](drivers/bcht/README.md) |
-| mthm, mthm_bt | MediaTek MT7925 Wi-Fi and Bluetooth | pci(4), usb(4) | [drivers/mthm](drivers/mthm/README.md) |
+| bcht | Broadcom BCM4331 (D11 rev 29, HT-PHY, radio 2059) | bhnd(4) | [Broadcom](vendors/broadcom/README.md) |
+| mthm, mthm_bt | MediaTek MT7925 Wi-Fi and Bluetooth | pci(4), usb(4) | [MediaTek](vendors/mediatek/README.md) |
 
 `kwx_chip.ko` holds the chip object and the coexistence state machine.
 Drivers that use it load it as a dependency.
+
+## Source layout
+
+- [include/kwx/](include/kwx/) holds the shared headers; [core/](core/) implements chip lifetime and coexistence.
+- [vendors/](vendors/) groups hardware code by vendor and chip family.
+- [adapters/freebsd/](adapters/freebsd/) contains bus and net80211 glue, driver module builds, and manual pages.
+- [fw-corpus/](fw-corpus/) holds the redistributable firmware and its license. [kwx/fw/](kwx/fw/) builds the firmware module.
 
 ## Status
 
@@ -75,7 +82,7 @@ tests/bcht/test_tables
 tests/kwx/test_chip
 tests/mthm/test_rxd
 tests/mthm/test_txd
-tests/mthm/test_bt firmware/mediatek/mt7925/BT_RAM_CODE_MT7925_1_1_hdr.bin
+tests/mthm/test_bt fw-corpus/wifi/mediatek/mt76/mt7925/BT_RAM_CODE_MT7925_1_1_hdr.bin
 ```
 
 To run the Broadcom table parser and the MediaTek RX, TX, and Bluetooth

@@ -18,12 +18,13 @@ build()
 	    -Itests/filc/include -include tests/filc/compat.h -I. "$@"
 }
 
-wifi=drivers/bcht/wifi
-build -I"$wifi" tests/bcht/test_tables.c "$wifi/bcht_tables.c" -o "$obj/test_tables"
+softmac=vendors/broadcom/softmac
+build -I"$softmac/d11" -I"$softmac/phy/ht" tests/bcht/test_tables.c \
+    "$softmac/phy/ht/tables.c" -o "$obj/test_tables"
 "$obj/test_tables"
 for test in test_rxd test_txd; do
 	build "tests/mthm/$test.c" -o "$obj/$test"
 	"$obj/$test"
 done
-build tests/mthm/test_bt.c drivers/mthm/bt/mthm_bt.c -o "$obj/test_bt"
-"$obj/test_bt" firmware/mediatek/mt7925/BT_RAM_CODE_MT7925_1_1_hdr.bin
+build tests/mthm/test_bt.c vendors/mediatek/bluetooth/bt.c -o "$obj/test_bt"
+"$obj/test_bt" fw-corpus/wifi/mediatek/mt76/mt7925/BT_RAM_CODE_MT7925_1_1_hdr.bin

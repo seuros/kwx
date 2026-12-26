@@ -15,7 +15,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "drivers/mthm/bt/mthm_bt.h"
+#include "vendors/mediatek/bluetooth/bt.h"
 
 static int failures;
 

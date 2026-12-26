@@ -24,6 +24,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 Files that carry a different SPDX-License-Identifier are under that license:
-drivers/mthm/wifi/mthm_reg.h (BSD-3-Clause-Clear) and drivers/mthm/bt/mthm_bt_reg.h
-(ISC).  The MediaTek firmware in firmware/mediatek/mt7925 is
-distributed under firmware/mediatek/mt7925/LICENCE.mediatek.
+vendors/mediatek/mt792x/mthm_reg.h (BSD-3-Clause-Clear) and
+vendors/mediatek/bluetooth/bt_reg.h (ISC).  The MediaTek firmware in
+fw-corpus/wifi/mediatek/mt76/mt7925 is distributed under the terms of
+fw-corpus/wifi/mediatek/mt76/mt7925/LICENCE.mediatek.

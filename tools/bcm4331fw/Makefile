@@ -1,6 +1,7 @@
 PROG=	bcm4331fw
 MAN=
 LDADD=	-lmd
-CFLAGS+=	-I${.CURDIR}/../../drivers/bcht/wifi
+SOFTMAC=	${.CURDIR}/../../vendors/broadcom/softmac
+CFLAGS+=	-I${SOFTMAC}/d11 -I${SOFTMAC}/phy/ht
 
 .include <bsd.prog.mk>

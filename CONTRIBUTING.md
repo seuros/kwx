@@ -5,18 +5,18 @@ Only drivers and changes that work on real hardware land here.
 ## Code
 
 - Kernel C in FreeBSD `style(9)`, C99 or later.
-- Chip logic goes in `drivers/<driver>/`; anything that touches an operating
-  system goes in `os/<os>/<module>/`.  Code that two drivers would share
-  goes in `kwx/`, not into both drivers.
-- Within a driver, use `wifi/` for Wi-Fi, `bt/` for a Bluetooth function,
-  and `coex/` for radio coexistence. Add only the directories the chip needs.
+- Shared chip and coexistence logic goes in `core/`, with its headers in
+  `include/kwx/`. OS-specific code goes in `adapters/<os>/<module>/`.
+- Group hardware code under `vendors/<vendor>/` by chip family or hardware
+  block. Use `bluetooth/` for Bluetooth and `coexistence/` for vendor-specific
+  coexistence code. Add only the directories the chip needs.
 - New files carry an SPDX `BSD-2-Clause` header with your copyright.
 - Code ported from a permissively licensed driver (BSD, ISC, MIT) keeps its
   original license header and copyright notices.
 - A driver must not claim a device that a working in-tree driver already
   drives, unless it is loaded on purpose.
 - Firmware is accepted only with a license that allows redistribution,
-  committed next to it under `firmware/`.
+  committed next to it under `fw-corpus/`.
 
 ## Testing
 
